@@ -25,4 +25,4 @@ The site presents the company's current property listing with a photo gallery, v
 
 ## Live Site
 
-[insharulhaqcompany.netlify.app](https://insharulhaqcompany.netlify.app)
+[insharulhaqcompany.com](https://insharulhaqcompany.com)
