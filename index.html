@@ -20,21 +20,22 @@
   }
   /* rotating background slides */
   .hero-bg{position:absolute;inset:0;z-index:0;}
+  /* Slow zoom uses transitions (not keyframes) so a slide that is fading out
+     keeps its current zoom instead of snapping back mid-fade. Its zoom resets
+     only after it is fully invisible (the 1.6s transform delay). */
   .hero-slide{
     position:absolute;inset:0;
     background-size:cover;background-position:center;
     opacity:0;
-    transform:scale(1.06);
-    transition:opacity 2s ease-in-out;
+    transform:scale(1.06) translateZ(0);
+    transition:opacity 1.6s ease-in-out, transform 0s linear 1.6s;
     will-change:opacity,transform;
+    backface-visibility:hidden;
   }
   .hero-slide.active{
     opacity:1;
-    animation:kenburns 14s ease-out forwards;
-  }
-  @keyframes kenburns{
-    from{transform:scale(1.06);}
-    to{transform:scale(1.14);}
+    transform:scale(1.12) translateZ(0);
+    transition:opacity 1.6s ease-in-out, transform 7s linear;
   }
   /* readability scrim over photos */
   .hero::after{
@@ -149,7 +150,7 @@
   .reveal.in{opacity:1;transform:none;}
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none;}
-    .hero-slide.active{animation:none;}
+    .hero-slide,.hero-slide.active{transition:none;transform:none;}
   }
 </style>
 </head>
@@ -361,6 +362,21 @@
   let current = 0, timer;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Decode every hero photo up front so no slide stutters on its first appearance
+  slides.forEach(s => {
+    const m = /url\(['"]?([^'")]+)/.exec(s.style.backgroundImage);
+    if(m){ const im = new Image(); im.src = m[1]; if(im.decode) im.decode().catch(() => {}); }
+  });
+  // Start the first slide's slow zoom (it is already active in the HTML, so restart its transition)
+  if(!reduced && slides.length){
+    const first = slides[0];
+    first.style.transition = 'none';
+    first.style.transform = 'scale(1.06) translateZ(0)';
+    void first.offsetWidth;
+    first.style.transition = '';
+    first.style.transform = '';
+  }
+
   function goTo(i){
     current = (i + slides.length) % slides.length;
     slides.forEach((s, n) => s.classList.toggle('active', n === current));
@@ -369,7 +385,7 @@
   function start(){
     if(reduced || slides.length < 2) return;
     clearInterval(timer);
-    timer = setInterval(() => goTo(current + 1), 7000);
+    timer = setInterval(() => goTo(current + 1), 5000);
   }
   dots.forEach(dot => {
     dot.addEventListener('click', () => { goTo(parseInt(dot.dataset.slide, 10)); start(); });
