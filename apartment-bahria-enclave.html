@@ -104,6 +104,8 @@
     background:#000;border:1px solid var(--line-soft);cursor:pointer;
   }
   .walkthrough-stage img{width:100%;height:100%;object-fit:cover;opacity:.85;}
+  .walkthrough-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;}
+  .walkthrough-stage.playing{cursor:default;}
   .walkthrough-stage .play-btn-lg{width:88px;height:88px;}
   .walkthrough-stage .play-btn-lg svg{width:26px;height:26px;}
   .walkthrough-label{
@@ -204,7 +206,63 @@
   </div>
 </section>
 
-<!-- SHORT CLIPS: added once the video files are in assets/videos/ -->
+<section class="gallery-section" style="padding-top:0;">
+  <div class="wrap">
+    <div class="dim-label" style="margin-bottom:18px;">Apartment Walkthrough</div>
+    <div class="walkthrough-stage" id="walkthroughTrigger" role="button" tabindex="0" aria-label="Play apartment walkthrough video">
+      <img src="assets/posters/apt-walkthrough.jpg" alt="" loading="lazy">
+      <video controls playsinline preload="none" poster="assets/posters/apt-walkthrough.jpg">
+        <source src="assets/videos/apt-walkthrough.mp4" type="video/mp4">
+        Your browser does not support embedded video.
+      </video>
+      <div class="play-btn play-btn-lg">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="walkthrough-label">Full Apartment Tour</div>
+    </div>
+
+    <div class="dim-label" style="margin:56px 0 18px;">Short Clips</div>
+    <div class="film-block" style="margin-top:0;">
+      <div class="reel-stage">
+        <div class="reel active" data-reel="0">
+          <img src="assets/posters/apt-clip-01.jpg" alt="" loading="lazy">
+          <video controls playsinline preload="none" poster="assets/posters/apt-clip-01.jpg">
+            <source src="assets/videos/apt-clip-01.mp4" type="video/mp4">
+            Your browser does not support embedded video.
+          </video>
+          <div class="play-btn" role="button" aria-label="Play clip 1" tabindex="0">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+        <div class="reel" data-reel="1">
+          <img src="assets/posters/apt-clip-02.jpg" alt="" loading="lazy">
+          <video controls playsinline preload="none" poster="assets/posters/apt-clip-02.jpg">
+            <source src="assets/videos/apt-clip-02.mp4" type="video/mp4">
+            Your browser does not support embedded video.
+          </video>
+          <div class="play-btn" role="button" aria-label="Play clip 2" tabindex="0">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+        <div class="reel" data-reel="2">
+          <img src="assets/posters/apt-clip-03.jpg" alt="" loading="lazy">
+          <video controls playsinline preload="none" poster="assets/posters/apt-clip-03.jpg">
+            <source src="assets/videos/apt-clip-03.mp4" type="video/mp4">
+            Your browser does not support embedded video.
+          </video>
+          <div class="play-btn" role="button" aria-label="Play clip 3" tabindex="0">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="reel-tabs">
+        <button class="reel-tab active" data-target="0" type="button">Clip 01</button>
+        <button class="reel-tab" data-target="1" type="button">Clip 02</button>
+        <button class="reel-tab" data-target="2" type="button">Clip 03</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="details">
   <div class="wrap">
@@ -284,10 +342,17 @@
         <input id="email" name="email" type="email" placeholder="you@email.com" required>
       </div>
       <div>
+        <label for="property">Which home are you interested in?</label>
+        <select id="property" name="property">
+          <option selected>1 Bed Luxury Furnished Apartment — Bahria Enclave</option>
+          <option>10 Marla Luxury Designer Furnished House — Bahria Enclave</option>
+          <option>General enquiry</option>
+        </select>
+      </div>
+      <div>
         <label for="message">Message</label>
         <textarea id="message" name="message" placeholder="I'd like to know the price of the 1 bed apartment in Bahria Enclave and arrange a viewing..."></textarea>
       </div>
-      <input type="hidden" name="property" value="1 Bed Luxury Furnished Apartment — Bahria Enclave">
       <input type="hidden" name="_subject" value="New enquiry — 1 Bed apartment, Bahria Enclave">
       <p class="form-status" id="formStatus" hidden></p>
       <button class="btn" type="submit" style="align-self:flex-start;">Send Enquiry</button>
@@ -406,6 +471,22 @@
       });
     });
   });
+
+  // --- Apartment walkthrough (self-hosted, plays inline) ---
+  const wStage = document.getElementById('walkthroughTrigger');
+  if(wStage){
+    const wVid = wStage.querySelector('video');
+    function playWalk(){
+      if(wStage.classList.contains('playing')) return;
+      wStage.classList.add('playing');
+      wStage.querySelectorAll('img,.play-btn,.walkthrough-label').forEach(el => el.style.display='none');
+      wVid.style.display='block';
+      wVid.play();
+      document.querySelectorAll('.reel video').forEach(v => v.pause());
+    }
+    wStage.addEventListener('click', playWalk);
+    wStage.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') playWalk(); });
+  }
 
   // --- Enquiry form (Formspree AJAX) ---
   const form = document.getElementById('enquiryForm');
